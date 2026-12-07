@@ -31,7 +31,9 @@ vec_cast.blob.vctrs_list_of <- function(x, to, ...) {
 #' @method vec_cast.blob integer
 #' @export
 vec_cast.blob.integer <- function(x, to, ...) {
-  signal_soft_deprecated("Coercing an integer vector to a blob is deprecated, please coerce to a list first.")
+  signal_soft_deprecated(
+    "Coercing an integer vector to a blob is deprecated, please coerce to a list first."
+  )
   blob(!!!lapply(x, as_single_raw))
 }
 
@@ -41,4 +43,10 @@ vec_cast.blob.raw <- function(x, to, ...) blob(x)
 
 #' @method vec_cast.blob character
 #' @export
-vec_cast.blob.character <- function(x, to, ...) blob(!!!lapply(x, charToRaw))
+vec_cast.blob.character <- function(x, to, ...) {
+  out <- as_blob(vector("list", length(x)))
+  # charToRaw(NA_character_) == charToRaw("NA"), so only convert non-missing entries
+  non_missing <- !is.na(x)
+  out[non_missing] <- lapply(x[non_missing], charToRaw)
+  out
+}

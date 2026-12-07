@@ -3,3 +3,5 @@ docs
 .Rhistory
 .RData
 /.drake
+CRAN-RELEASE
+.ccache/
