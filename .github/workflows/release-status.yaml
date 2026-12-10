@@ -3,7 +3,6 @@
 # it tags `vX.Y.Z`, publishes the draft, and finishes what the release left open.
 # A run without such a draft release does nothing.
 # Nightly, and by hand with `gh workflow run release-status.yaml --repo tidyverse/blob [-f dry-run=true]`.
-# Only on tidyverse/blob: in a fork, the job is skipped, on a scheduled run too.
 on:
   schedule:
     - cron: "17 5 * * *"
@@ -20,7 +19,6 @@ permissions: {}
 
 jobs:
   release-status:
-    if: github.repository == 'tidyverse/blob'
     uses: krlmlr/r-release-actions/.github/workflows/release-status.yaml@main
     permissions:
       contents: write
