@@ -12,7 +12,8 @@
 
 #' @export
 `[[<-.blob` <- function(x, i, value) {
-  if (is_untyped_na(value) && is_element_index(i)) {
+  # A logical, fractional or `NA` index falls through unchanged
+  if (is_untyped_na(value, 1L) && !missing(i) && is_element_index(i)) {
     # `[[<-` removes the element if passed `NULL`
     x[i] <- list(NULL)
     return(x)
@@ -22,7 +23,7 @@
 
 #' @export
 `$<-.blob` <- function(x, i, value) {
-  if (is_untyped_na(value)) {
+  if (is_untyped_na(value, 1L)) {
     # `$<-` removes the element if passed `NULL`
     x[i] <- list(NULL)
     return(x)
@@ -30,8 +31,15 @@
   NextMethod()
 }
 
-is_untyped_na <- function(x) {
-  is.logical(x) && !is.object(x) && length(x) > 0 && all(is.na(x))
+# A bare logical vector or a <vctrs_unspecified>, without dimensions,
+# that holds only `NA`, optionally of size `n`
+is_untyped_na <- function(x, n = NULL) {
+  is.logical(x) &&
+    (!is.object(x) || inherits(x, "vctrs_unspecified")) &&
+    is.null(dim(x)) &&
+    length(x) > 0 &&
+    (is.null(n) || length(x) == n) &&
+    all(is.na(x))
 }
 
 is_element_index <- function(i) {

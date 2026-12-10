@@ -168,6 +168,73 @@ test_that("only an untyped `NA` is special when inserting", {
   expect_identical(x, blob(as.raw(5), as.raw(6)))
 })
 
+test_that("`[[<-` and `$<-` only treat a single `NA` as missing", {
+  x <- blob(a = as.raw(1), b = as.raw(2))
+  x[[2]] <- c(NA, NA)
+  expect_identical(x, blob(a = as.raw(1), b = raw(2)))
+
+  x <- blob(a = as.raw(1), b = as.raw(2))
+  x$b <- c(NA, NA)
+  expect_identical(x, blob(a = as.raw(1), b = raw(2)))
+})
+
+test_that("an `NA` with dimensions is not special when inserting", {
+  x <- blob(a = as.raw(1), b = as.raw(2))
+
+  expect_error(x[2] <- matrix(NA), class = "vctrs_error_incompatible")
+  expect_error(x[[2]] <- matrix(NA), class = "vctrs_error_incompatible")
+  expect_error(x$b <- matrix(NA), class = "vctrs_error_incompatible")
+  expect_identical(x, blob(a = as.raw(1), b = as.raw(2)))
+})
+
+test_that("inserting an unspecified vector makes elements missing", {
+  x <- blob(a = as.raw(1), b = as.raw(2), c = as.raw(3))
+  x[2] <- vctrs::unspecified(1)
+  expect_identical(x, blob(a = as.raw(1), b = NULL, c = as.raw(3)))
+
+  x <- blob(a = as.raw(1), b = as.raw(2), c = as.raw(3))
+  x[2:3] <- vctrs::unspecified(2)
+  expect_identical(x, blob(a = as.raw(1), b = NULL, c = NULL))
+
+  x <- blob(a = as.raw(1), b = as.raw(2), c = as.raw(3))
+  x[[2]] <- vctrs::unspecified(1)
+  expect_identical(x, blob(a = as.raw(1), b = NULL, c = as.raw(3)))
+
+  x <- blob(a = as.raw(1), b = as.raw(2), c = as.raw(3))
+  x$b <- vctrs::unspecified(1)
+  expect_identical(x, blob(a = as.raw(1), b = NULL, c = as.raw(3)))
+})
+
+test_that("`[[<-` without an index fails as for a list when inserting `NA`", {
+  x <- blob(as.raw(1), as.raw(2))
+  y <- list(as.raw(1), as.raw(2))
+
+  expect_error(
+    x[[]] <- NA,
+    conditionMessage(tryCatch(y[[]] <- NA, error = identity)),
+    fixed = TRUE
+  )
+  expect_identical(x, blob(as.raw(1), as.raw(2)))
+
+  # `[<-` without an index assigns to all elements
+  x[] <- NA
+  expect_identical(x, blob(NULL, NULL))
+})
+
+test_that("inserting `NA` works in a tibble column", {
+  skip_if_not_installed("tibble")
+
+  df <- tibble::tibble(id = 1:3, x = blob(as.raw(1), as.raw(2), as.raw(3)))
+  df$x[2] <- NA
+  expect_identical(df$x, blob(as.raw(1), NULL, as.raw(3)))
+
+  df[3, "x"] <- NA
+  expect_identical(df$x, blob(as.raw(1), NULL, NULL))
+
+  df[[1, "x"]] <- NA
+  expect_identical(df$x, blob(NULL, NULL, NULL))
+})
+
 test_that("`[<-` shrinks the blob when inserting literal `NULL`", {
   # Because <blob> is implemented on <list_of> and inherits all list-like
   # qualities, for better or worse
