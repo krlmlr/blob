@@ -1,0 +1,29 @@
+# Uploads the checked tarball to win-builder and macbuilder for R-devel, with the reusable workflow of krlmlr/r-release-actions.
+# It reports both on the release's checklist pull request.
+# It builds nothing: it takes the tarball from a green run of R-CMD-check.yaml on the same commit.
+# Every upload is started by hand, because win-builder answers each one with an email to the maintainer:
+# `gh workflow run builders.yaml --repo tidyverse/blob --ref <branch> [-f dry-run=true]`.
+# Only on tidyverse/blob: in a fork, the job is skipped.
+on:
+  workflow_dispatch:
+    inputs:
+      dry-run:
+        description: "Dry run: check and report everything, but upload nothing and write no comment"
+        type: boolean
+        default: false
+
+name: builders
+
+permissions: {}
+
+jobs:
+  builders:
+    if: github.repository == 'tidyverse/blob'
+    uses: krlmlr/r-release-actions/.github/workflows/builders.yaml@main
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: write
+    with:
+      sha: ${{ github.sha }}
+      dry-run: ${{ inputs.dry-run }}
