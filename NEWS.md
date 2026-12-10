@@ -398,13 +398,13 @@
 - Remove `is_vector_s3()` (#19).
 
 
-# blob 1.2.1
+# blob 1.2.1 (2020-01-20)
 
 - Inline prettyunits.
 - `vec_ptype2.hms.default()` forwards to `vec_default_ptype2()` for compatibility with vctrs 0.2.1.
 
 
-# blob 1.2.0
+# blob 1.2.0 (2019-07-09)
 
 ## Breaking changes
 
@@ -435,6 +435,6 @@
 - Size of very large blobs is displayed correctly.
 
 
-# blob 1.0.0
+# blob 1.0.0 (2016-12-29)
 
 - Initial release.
