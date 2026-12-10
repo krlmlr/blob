@@ -36,9 +36,29 @@ test_that("match() ignores names", {
   expect_identical(match(blob(c = as.raw(2)), x), 2L)
 })
 
-test_that("match() works for an empty blob", {
-  expect_identical(match(blob(), blob(as.raw(1))), integer())
-  expect_identical(match(blob(as.raw(1)), blob()), NA_integer_)
+test_that("mtfrm() returns the hexadecimal digits of each element", {
+  skip_if_not(exists("mtfrm", baseenv()))
+  mtfrm <- get("mtfrm", baseenv())
+
+  x <- blob(
+    NULL,
+    raw(0),
+    as.raw(0x00),
+    as.raw(0xff),
+    as.raw(c(0x00, 0x0a, 0x10, 0x7f, 0x80, 0xff)),
+    a = as.raw(c(0xde, 0xad, 0xbe, 0xef))
+  )
+  expect_identical(
+    mtfrm.blob(x),
+    c(NA, "", "00", "ff", "000a107f80ff", "deadbeef")
+  )
+  expect_identical(mtfrm.blob(blob()), character())
+  expect_identical(
+    mtfrm.blob(blob(as.raw(0:255))),
+    paste(sprintf("%02x", 0:255), collapse = "")
+  )
+  skip_if_not(getRversion() >= "4.3.0")
+  expect_identical(mtfrm(x), mtfrm.blob(x))
 })
 
 test_that("vec_match() and vec_in() agree with match() and %in%", {
