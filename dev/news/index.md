@@ -407,8 +407,6 @@
 
 ## blob 1.3.0 (2026-01-13)
 
-CRAN release: 2026-01-14
-
 ### Testing
 
 - The upcoming vctrs update changes details on how subset assignment
@@ -427,15 +425,11 @@ CRAN release: 2026-01-14
 
 ## blob 1.2.4 (2023-03-17)
 
-CRAN release: 2023-03-17
-
 ### Bug fixes
 
 - Fix argument consistency between S3 generics and methods.
 
 ## blob 1.2.3 (2022-04-10)
-
-CRAN release: 2022-04-10
 
 - `as_blob(NA_character_)` returns a missing `blob` instead of
   `as_blob("NA")` ([\#26](https://github.com/tidyverse/blob/issues/26),
@@ -443,23 +437,17 @@ CRAN release: 2022-04-10
 
 ## blob 1.2.2 (2021-07-23)
 
-CRAN release: 2021-07-23
-
 - Moved to “stable” lifecycle stage.
 - Remove `is_vector_s3()`
   ([\#19](https://github.com/tidyverse/blob/issues/19)).
 
-## blob 1.2.1
-
-CRAN release: 2020-01-20
+## blob 1.2.1 (2020-01-20)
 
 - Inline prettyunits.
 - `vec_ptype2.hms.default()` forwards to `vec_default_ptype2()` for
   compatibility with vctrs 0.2.1.
 
-## blob 1.2.0
-
-CRAN release: 2019-07-09
+## blob 1.2.0 (2019-07-09)
 
 ### Breaking changes
 
@@ -486,8 +474,6 @@ CRAN release: 2019-07-09
 
 ## blob 1.1.1 (2018-03-24)
 
-CRAN release: 2018-03-25
-
 - Now suggesting *pillar* instead of importing *tibble*, and using
   colored formatting with the *prettyunits* package with `B` instead of
   `b` as units ([\#7](https://github.com/tidyverse/blob/issues/7),
@@ -500,8 +486,6 @@ CRAN release: 2018-03-25
 
 ## blob 1.1.0 (2017-06-17)
 
-CRAN release: 2017-06-17
-
 - New maintainer: Kirill Müller.
 
 - Added `as.blob.blob()`and `as.data.frame.blob()` methods
@@ -509,8 +493,6 @@ CRAN release: 2017-06-17
 
 - Size of very large blobs is displayed correctly.
 
-## blob 1.0.0
-
-CRAN release: 2016-12-28
+## blob 1.0.0 (2016-12-29)
 
 - Initial release.
