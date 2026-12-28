@@ -19,19 +19,30 @@ setOldClass(c("blob", "vctrs_list_of", "vctrs_vctr"))
 #' - `is.na(x) <- i`,
 #' - `x <- vctrs::vec_assign(x, i, NA)`, see [vctrs::vec_assign()].
 #'
-#' Assigning a bare `NA` with `[<-`, `[[<-` or `$<-`
+#' The first two forms work with `[<-` only,
+#' `x[[i]] <- list(NULL)` and `x$name <- list(NULL)` raise an error.
+#'
+#' Assigning a logical `NA` with `[<-`, `[[<-` or `$<-`
 #' does *not* make an element missing.
 #' `x[i] <- NA`, `x[[i]] <- NA` and `x$name <- NA`
-#' store a single zero byte instead,
+#' currently store a single zero byte instead,
 #' for which `is.na()` is `FALSE`.
-#' Blobs inherit these assignment methods from [vctrs::list_of()].
+#' Blobs inherit these assignment methods from [vctrs::list_of()],
+#' and this result with them: it is how `list_of` works today,
+#' not a guarantee that blob makes.
 #' The methods cast the value to a raw vector,
 #' and a raw vector has no missing value,
 #' so that `NA` becomes `as.raw(0)`.
-#' The same holds for code that assigns this way,
-#' such as [replace()] or `df$x[i] <- NA` for a blob column.
+#' A missing value of another type,
+#' such as `NA_integer_` or `NA_character_`,
+#' raises an error in these assignments.
+#' [replace()] and `df$x[i] <- NA` for a blob column `x` of a data frame
+#' assign with `[<-` and store a zero byte, too.
+#' Not all code does:
+#' for a tibble, `tb[i, "x"] <- NA` gives a missing element.
 #'
-#' Assigning a literal `NULL` with `[<-`, `[[<-` or `$<-`
+#' With vctrs 0.7.0 or later,
+#' assigning a literal `NULL` with `[<-`, `[[<-` or `$<-`
 #' removes the elements and shortens the blob, as for a list.
 #'
 #' @seealso [as.blob()] for the legacy interface for specifying casts.
@@ -54,7 +65,12 @@ setOldClass(c("blob", "vctrs_list_of", "vctrs_vctr"))
 #' x
 #' is.na(x)
 #'
-#' # Assigning a bare `NA` stores a zero byte, not a missing element
+#' x <- blob(x1, x2)
+#' is.na(x) <- 2
+#' is.na(x)
+#'
+#' # Assigning a logical `NA` stores a zero byte, not a missing element
+#' x <- blob(x1, x2)
 #' x[1] <- NA
 #' x[[1]]
 #' is.na(x)

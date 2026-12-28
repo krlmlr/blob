@@ -43,19 +43,30 @@ To make an existing element missing, use one of:
 \item \code{x <- vctrs::vec_assign(x, i, NA)}, see \code{\link[vctrs:vec_assign]{vctrs::vec_assign()}}.
 }
 
-Assigning a bare \code{NA} with \verb{[<-}, \verb{[[<-} or \verb{$<-}
+The first two forms work with \verb{[<-} only,
+\code{x[[i]] <- list(NULL)} and \code{x$name <- list(NULL)} raise an error.
+
+Assigning a logical \code{NA} with \verb{[<-}, \verb{[[<-} or \verb{$<-}
 does \emph{not} make an element missing.
 \code{x[i] <- NA}, \code{x[[i]] <- NA} and \code{x$name <- NA}
-store a single zero byte instead,
+currently store a single zero byte instead,
 for which \code{is.na()} is \code{FALSE}.
-Blobs inherit these assignment methods from \code{\link[vctrs:list_of]{vctrs::list_of()}}.
+Blobs inherit these assignment methods from \code{\link[vctrs:list_of]{vctrs::list_of()}},
+and this result with them: it is how \code{list_of} works today,
+not a guarantee that blob makes.
 The methods cast the value to a raw vector,
 and a raw vector has no missing value,
 so that \code{NA} becomes \code{as.raw(0)}.
-The same holds for code that assigns this way,
-such as \code{\link[=replace]{replace()}} or \code{df$x[i] <- NA} for a blob column.
+A missing value of another type,
+such as \code{NA_integer_} or \code{NA_character_},
+raises an error in these assignments.
+\code{\link[=replace]{replace()}} and \code{df$x[i] <- NA} for a blob column \code{x} of a data frame
+assign with \verb{[<-} and store a zero byte, too.
+Not all code does:
+for a tibble, \code{tb[i, "x"] <- NA} gives a missing element.
 
-Assigning a literal \code{NULL} with \verb{[<-}, \verb{[[<-} or \verb{$<-}
+With vctrs 0.7.0 or later,
+assigning a literal \code{NULL} with \verb{[<-}, \verb{[[<-} or \verb{$<-}
 removes the elements and shortens the blob, as for a list.
 }
 
@@ -74,7 +85,12 @@ x[2] <- list(NULL)
 x
 is.na(x)
 
-# Assigning a bare `NA` stores a zero byte, not a missing element
+x <- blob(x1, x2)
+is.na(x) <- 2
+is.na(x)
+
+# Assigning a logical `NA` stores a zero byte, not a missing element
+x <- blob(x1, x2)
 x[1] <- NA
 x[[1]]
 is.na(x)

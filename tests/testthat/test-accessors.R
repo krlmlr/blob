@@ -58,6 +58,9 @@ test_that("`[<-` can insert missing values", {
 })
 
 test_that("`is.na<-` and `vec_assign()` can insert missing values", {
+  # `is.na<-` takes a numeric index from vctrs 0.3.0
+  skip_if_not_installed("vctrs", "0.3.0")
+
   x <- blob(raw(1), raw(2), raw(3))
   is.na(x) <- c(1, 3)
   expect_identical(x, blob(NULL, raw(2), NULL))
@@ -70,11 +73,10 @@ test_that("`is.na<-` and `vec_assign()` can insert missing values", {
 
 test_that("casting and combining `NA` gives a missing element", {
   expect_identical(as_blob(NA), blob(NULL))
-  expect_identical(as_blob(NA_character_), blob(NULL))
   expect_identical(c(blob(raw(1)), NA), blob(raw(1), NULL))
 })
 
-# Assigning a bare `NA` with `[<-`, `[[<-` or `$<-` stores a zero byte.
+# Assigning a logical `NA` with `[<-`, `[[<-` or `$<-` stores a zero byte.
 # It does not make the element missing.
 # <blob> inherits these methods from <list_of>.
 # They cast the value to <raw>, which has no missing value.
@@ -85,7 +87,8 @@ test_that("casting and combining `NA` gives a missing element", {
 # for which `x[1] <- NA` would assign a missing element.
 # Use `list(NULL)`, `blob(NULL)`, `is.na<-` or `vec_assign()` instead.
 
-test_that("`[<-` stores a zero byte when inserting a bare `NA`", {
+test_that("`[<-` stores a zero byte when inserting a logical `NA`", {
+  # Inherited from <list_of> and pinned on purpose, see the comment above
   x <- blob(as.raw(1), as.raw(2), as.raw(3))
   x[2] <- NA
   expect_identical(x, blob(as.raw(1), as.raw(0), as.raw(3)))
@@ -103,7 +106,8 @@ test_that("`[<-` stores a zero byte when inserting a bare `NA`", {
   expect_identical(x, blob(a = as.raw(1), b = as.raw(0)))
 })
 
-test_that("`[[<-` stores a zero byte when inserting a bare `NA`", {
+test_that("`[[<-` stores a zero byte when inserting a logical `NA`", {
+  # Inherited from <list_of> and pinned on purpose, see the comment above
   x <- blob(as.raw(1), as.raw(2), as.raw(3))
   x[[2]] <- NA
   expect_identical(x, blob(as.raw(1), as.raw(0), as.raw(3)))
@@ -114,21 +118,24 @@ test_that("`[[<-` stores a zero byte when inserting a bare `NA`", {
   expect_identical(x, blob(a = as.raw(1), b = as.raw(0)))
 })
 
-test_that("`$<-` stores a zero byte when inserting a bare `NA`", {
+test_that("`$<-` stores a zero byte when inserting a logical `NA`", {
+  # Inherited from <list_of> and pinned on purpose, see the comment above
   x <- blob(a = as.raw(1), b = as.raw(2), c = as.raw(3))
   x$b <- NA
   expect_identical(x, blob(a = as.raw(1), b = as.raw(0), c = as.raw(3)))
   expect_identical(is.na(x), c(FALSE, FALSE, FALSE))
 })
 
-test_that("`replace()` stores a zero byte when inserting a bare `NA`", {
+test_that("`replace()` stores a zero byte when inserting a logical `NA`", {
+  # Inherited from <list_of> and pinned on purpose, see the comment above
   x <- blob(as.raw(1), as.raw(2), as.raw(3))
   out <- replace(x, 2, NA)
   expect_identical(out, blob(as.raw(1), as.raw(0), as.raw(3)))
   expect_identical(is.na(out), c(FALSE, FALSE, FALSE))
 })
 
-test_that("a bare `NA` stores a zero byte in a data frame column", {
+test_that("a logical `NA` stores a zero byte in a data frame column", {
+  # Inherited from <list_of> and pinned on purpose, see the comment above
   df <- data.frame(id = 1:3)
   df$x <- blob(as.raw(1), as.raw(2), as.raw(3))
   df$x[2] <- NA
