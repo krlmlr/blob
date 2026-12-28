@@ -1,5 +1,13 @@
 # Changelog
 
+## blob 1.3.0.9023 (2026-12-11)
+
+### Documentation
+
+- Autolink the inline code in the README’s prose
+  ([@krlmlr](https://github.com/krlmlr),
+  [\#76](https://github.com/tidyverse/blob/issues/76)).
+
 ## blob 1.3.0.9022 (2026-12-08)
 
 ### Features
