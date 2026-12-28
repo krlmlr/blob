@@ -57,6 +57,90 @@ test_that("`[<-` can insert missing values", {
   expect_identical(x, blob(NULL, raw(2), NULL))
 })
 
+test_that("`is.na<-` and `vec_assign()` can insert missing values", {
+  x <- blob(raw(1), raw(2), raw(3))
+  is.na(x) <- c(1, 3)
+  expect_identical(x, blob(NULL, raw(2), NULL))
+
+  x <- blob(raw(1), raw(2), raw(3))
+  x <- vctrs::vec_assign(x, c(1, 3), NA)
+  expect_identical(x, blob(NULL, raw(2), NULL))
+  expect_identical(is.na(x), c(TRUE, FALSE, TRUE))
+})
+
+test_that("casting and combining `NA` gives a missing element", {
+  expect_identical(as_blob(NA), blob(NULL))
+  expect_identical(as_blob(NA_character_), blob(NULL))
+  expect_identical(c(blob(raw(1)), NA), blob(raw(1), NULL))
+})
+
+# Assigning a bare `NA` with `[<-`, `[[<-` or `$<-` stores a zero byte.
+# It does not make the element missing.
+# <blob> inherits these methods from <list_of>.
+# They cast the value to <raw>, which has no missing value.
+# The tests below pin this on purpose, they do not endorse it.
+# tidyverse/blob#65 decided that <blob> keeps the inherited semantics,
+# and adds no assignment methods of its own.
+# r-lib/vctrs#1726 proposes an "atomic list" class,
+# for which `x[1] <- NA` would assign a missing element.
+# Use `list(NULL)`, `blob(NULL)`, `is.na<-` or `vec_assign()` instead.
+
+test_that("`[<-` stores a zero byte when inserting a bare `NA`", {
+  x <- blob(as.raw(1), as.raw(2), as.raw(3))
+  x[2] <- NA
+  expect_identical(x, blob(as.raw(1), as.raw(0), as.raw(3)))
+  expect_identical(is.na(x), c(FALSE, FALSE, FALSE))
+
+  # `NA` is chopped and each piece is cast
+  x <- blob(as.raw(1), as.raw(2), as.raw(3))
+  x[2:3] <- NA
+  expect_identical(x, blob(as.raw(1), as.raw(0), as.raw(0)))
+  expect_identical(is.na(x), c(FALSE, FALSE, FALSE))
+
+  # By name
+  x <- blob(a = as.raw(1), b = as.raw(2))
+  x["b"] <- NA
+  expect_identical(x, blob(a = as.raw(1), b = as.raw(0)))
+})
+
+test_that("`[[<-` stores a zero byte when inserting a bare `NA`", {
+  x <- blob(as.raw(1), as.raw(2), as.raw(3))
+  x[[2]] <- NA
+  expect_identical(x, blob(as.raw(1), as.raw(0), as.raw(3)))
+  expect_identical(is.na(x), c(FALSE, FALSE, FALSE))
+
+  x <- blob(a = as.raw(1), b = as.raw(2))
+  x[["b"]] <- NA
+  expect_identical(x, blob(a = as.raw(1), b = as.raw(0)))
+})
+
+test_that("`$<-` stores a zero byte when inserting a bare `NA`", {
+  x <- blob(a = as.raw(1), b = as.raw(2), c = as.raw(3))
+  x$b <- NA
+  expect_identical(x, blob(a = as.raw(1), b = as.raw(0), c = as.raw(3)))
+  expect_identical(is.na(x), c(FALSE, FALSE, FALSE))
+})
+
+test_that("`replace()` stores a zero byte when inserting a bare `NA`", {
+  x <- blob(as.raw(1), as.raw(2), as.raw(3))
+  out <- replace(x, 2, NA)
+  expect_identical(out, blob(as.raw(1), as.raw(0), as.raw(3)))
+  expect_identical(is.na(out), c(FALSE, FALSE, FALSE))
+})
+
+test_that("a bare `NA` stores a zero byte in a data frame column", {
+  df <- data.frame(id = 1:3)
+  df$x <- blob(as.raw(1), as.raw(2), as.raw(3))
+  df$x[2] <- NA
+  expect_identical(df$x, blob(as.raw(1), as.raw(0), as.raw(3)))
+  expect_identical(is.na(df$x), c(FALSE, FALSE, FALSE))
+
+  # The supported way
+  df$x[2] <- list(NULL)
+  expect_identical(df$x, blob(as.raw(1), NULL, as.raw(3)))
+  expect_identical(is.na(df$x), c(FALSE, TRUE, FALSE))
+})
+
 test_that("`[<-` shrinks the blob when inserting literal `NULL`", {
   # Because <blob> is implemented on <list_of> and inherits all list-like
   # qualities, for better or worse
