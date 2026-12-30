@@ -4,7 +4,7 @@
 
 ## Documentation
 
-- `?blob` gains a "Missing values" section: a missing element is `NULL`, and it is assigned with `x[i] <- list(NULL)`, `is.na(x) <- i` or `vctrs::vec_assign(x, i, NA)`, while `x[i] <- NA` stores a zero byte.
+- `?blob` gains a "Missing values" section: a missing element is `NULL`, and it is assigned with `x[i] <- list(NULL)` instead of `NA`.
 
 - The README states the goals and non-goals of the package, and links the functions it mentions to their reference pages (#74, #76).
 
