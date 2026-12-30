@@ -4,7 +4,6 @@
 # It writes no tag.
 # Dispatch it by hand on the branch to submit:
 # `gh workflow run cran-submission.yaml --repo tidyverse/blob --ref <branch> [-f dry-run=true]`.
-# Only on tidyverse/blob: in a fork, the job is skipped.
 on:
   workflow_dispatch:
     inputs:
@@ -23,7 +22,6 @@ permissions: {}
 
 jobs:
   submit:
-    if: github.repository == 'tidyverse/blob'
     uses: krlmlr/r-release-actions/.github/workflows/cran-submission.yaml@main
     permissions:
       actions: read
