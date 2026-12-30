@@ -7,8 +7,7 @@
 - [`?blob`](https://blob.tidyverse.org/dev/reference/blob.md) gains a
   “Missing values” section: a missing element is `NULL`, and it is
   assigned with `x[i] <- list(NULL)`, `is.na(x) <- i` or
-  `vctrs::vec_assign(x, i, NA)`, while `x[i] <- NA` stores a zero byte
-  ([\#65](https://github.com/tidyverse/blob/issues/65)).
+  `vctrs::vec_assign(x, i, NA)`, while `x[i] <- NA` stores a zero byte.
 
 - The README states the goals and non-goals of the package, and links
   the functions it mentions to their reference pages
