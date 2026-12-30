@@ -72,6 +72,42 @@ as_blob() and is_blob() are simple forwarders to vctrs::vec_cast() and inherits(
 
 </dl></div>
     <div class="section level2">
+    <h2 id="missing-values">Missing values<a class="anchor" aria-label="anchor" href="#missing-values"></a></h2>
+
+
+<p>A missing element of a blob is represented by <code>NULL</code>,
+and <code><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na()</a></code> detects it.
+<code>c(x, NA)</code>, <code>as_blob(NA)</code> and <code>as_blob(NA_character_)</code>
+create a missing element.</p>
+<p>To make an existing element missing, use one of:</p><ul><li><p><code>x[i] &lt;- list(NULL)</code>,</p></li>
+<li><p><code>x[i] &lt;- blob(NULL)</code>,</p></li>
+<li><p><code>is.na(x) &lt;- i</code>,</p></li>
+<li><p><code>x &lt;- vctrs::vec_assign(x, i, NA)</code>, see <code><a href="https://vctrs.r-lib.org/reference/vec_slice.html" class="external-link">vctrs::vec_assign()</a></code>.</p></li>
+</ul><p>The first two forms work with <code>[&lt;-</code> only,
+<code>x[[i]] &lt;- list(NULL)</code> and <code>x$name &lt;- list(NULL)</code> raise an error.</p>
+<p>Assigning a logical <code>NA</code> with <code>[&lt;-</code>, <code>[[&lt;-</code> or <code>$&lt;-</code>
+does <em>not</em> make an element missing.
+<code>x[i] &lt;- NA</code>, <code>x[[i]] &lt;- NA</code> and <code>x$name &lt;- NA</code>
+currently store a single zero byte instead,
+for which <code><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na()</a></code> is <code>FALSE</code>.
+Blobs inherit these assignment methods from <code><a href="https://vctrs.r-lib.org/reference/list_of.html" class="external-link">vctrs::list_of()</a></code>,
+and this result with them: it is how <code>list_of</code> works today,
+not a guarantee that blob makes.
+The methods cast the value to a raw vector,
+and a raw vector has no missing value,
+so that <code>NA</code> becomes <code>as.raw(0)</code>.
+A missing value of another type,
+such as <code>NA_integer_</code> or <code>NA_character_</code>,
+raises an error in these assignments.
+<code><a href="https://rdrr.io/r/base/replace.html" class="external-link">replace()</a></code> and <code>df$x[i] &lt;- NA</code> for a blob column <code>x</code> of a data frame
+assign with <code>[&lt;-</code> and store a zero byte, too.
+Not all code does:
+for a tibble, <code>tb[i, "x"] &lt;- NA</code> gives a missing element.</p>
+<p>With vctrs 0.7.0 or later,
+assigning a literal <code>NULL</code> with <code>[&lt;-</code>, <code>[[&lt;-</code> or <code>$&lt;-</code>
+removes the elements and shortens the blob, as for a list.</p>
+    </div>
+    <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p><code><a href="as.blob.html">as.blob()</a></code> for the legacy interface for specifying casts.</p></div>
     </div>
@@ -93,6 +129,28 @@ as_blob() and is_blob() are simple forwarders to vctrs::vec_cast() and inherits(
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> <span style="color: #555555;">This warning is displayed once per session.</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> &lt;blob[2]&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] blob[12 B] blob[12 B]</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># A missing element is `NULL`, assign it with `list(NULL)` or `is.na&lt;-`</span></span></span>
+<span class="r-in"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu">blob</span><span class="op">(</span><span class="va">x1</span>, <span class="va">x2</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">x</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="cn">NULL</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">x</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;blob[2]&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] blob[12 B] &lt;NA&gt;      </span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] FALSE  TRUE</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu">blob</span><span class="op">(</span><span class="va">x1</span>, <span class="va">x2</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fl">2</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] FALSE  TRUE</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Assigning a logical `NA` stores a zero byte, not a missing element</span></span></span>
+<span class="r-in"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu">blob</span><span class="op">(</span><span class="va">x1</span>, <span class="va">x2</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">x</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="cn">NA</span></span></span>
+<span class="r-in"><span><span class="va">x</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 00</span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] FALSE FALSE</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
