@@ -28,6 +28,48 @@ is_blob(x)
 \code{blob()} constructs a blob from individual raw vectors.
 \code{as_blob()} and \code{is_blob()} are simple forwarders to \code{\link[vctrs:vec_cast]{vctrs::vec_cast()}} and \code{\link[=inherits]{inherits()}}, respectively.
 }
+\section{Missing values}{
+
+A missing element of a blob is represented by \code{NULL},
+and \code{\link[=is.na]{is.na()}} detects it.
+\code{c(x, NA)}, \code{as_blob(NA)} and \code{as_blob(NA_character_)}
+create a missing element.
+
+To make an existing element missing, use one of:
+\itemize{
+\item \code{x[i] <- list(NULL)},
+\item \code{x[i] <- blob(NULL)},
+\item \code{is.na(x) <- i},
+\item \code{x <- vctrs::vec_assign(x, i, NA)}, see \code{\link[vctrs:vec_assign]{vctrs::vec_assign()}}.
+}
+
+The first two forms work with \verb{[<-} only,
+\code{x[[i]] <- list(NULL)} and \code{x$name <- list(NULL)} raise an error.
+
+Assigning a logical \code{NA} with \verb{[<-}, \verb{[[<-} or \verb{$<-}
+does \emph{not} make an element missing.
+\code{x[i] <- NA}, \code{x[[i]] <- NA} and \code{x$name <- NA}
+currently store a single zero byte instead,
+for which \code{is.na()} is \code{FALSE}.
+Blobs inherit these assignment methods from \code{\link[vctrs:list_of]{vctrs::list_of()}},
+and this result with them: it is how \code{list_of} works today,
+not a guarantee that blob makes.
+The methods cast the value to a raw vector,
+and a raw vector has no missing value,
+so that \code{NA} becomes \code{as.raw(0)}.
+A missing value of another type,
+such as \code{NA_integer_} or \code{NA_character_},
+raises an error in these assignments.
+\code{\link[=replace]{replace()}} and \code{df$x[i] <- NA} for a blob column \code{x} of a data frame
+assign with \verb{[<-} and store a zero byte, too.
+Not all code does:
+for a tibble, \code{tb[i, "x"] <- NA} gives a missing element.
+
+With vctrs 0.7.0 or later,
+assigning a literal \code{NULL} with \verb{[<-}, \verb{[[<-} or \verb{$<-}
+removes the elements and shortens the blob, as for a list.
+}
+
 \examples{
 x1 <- charToRaw("Good morning")
 x2 <- as.raw(c(0x48, 0x65, 0x6c, 0x6c, 0x6f))
@@ -36,6 +78,22 @@ new_blob(list(x1, x2))
 blob(x1, x2)
 
 as.blob(c("Good morning", "Good evening"))
+
+# A missing element is `NULL`, assign it with `list(NULL)` or `is.na<-`
+x <- blob(x1, x2)
+x[2] <- list(NULL)
+x
+is.na(x)
+
+x <- blob(x1, x2)
+is.na(x) <- 2
+is.na(x)
+
+# Assigning a logical `NA` stores a zero byte, not a missing element
+x <- blob(x1, x2)
+x[1] <- NA
+x[[1]]
+is.na(x)
 }
 \seealso{
 \code{\link[=as.blob]{as.blob()}} for the legacy interface for specifying casts.
