@@ -3,7 +3,6 @@
 # It builds nothing: it takes the tarball from a green run of R-CMD-check.yaml on the same commit.
 # Dispatch it by hand on the branch to check:
 # `gh workflow run release-gate.yaml --repo tidyverse/blob --ref <branch>`.
-# Only on tidyverse/blob: in a fork, the job is skipped.
 on:
   workflow_dispatch:
 
@@ -13,7 +12,6 @@ permissions: {}
 
 jobs:
   gate:
-    if: github.repository == 'tidyverse/blob'
     uses: krlmlr/r-release-actions/.github/workflows/release-gate.yaml@main
     permissions:
       actions: read
