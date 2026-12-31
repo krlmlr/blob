@@ -3,7 +3,9 @@
 #' Double dispatch methods to support [vctrs::vec_cast()].
 #'
 #' @inheritParams vctrs::vec_cast
-#' @return `x` cast to a blob, or an error if the cast is not supported.
+#' @return
+#' `x` cast to a blob.
+#' Raises an error if the cast is not supported.
 #'
 #' @keywords internal
 #' @method vec_cast blob

@@ -4,8 +4,8 @@
 #'
 #' @inheritParams vctrs::vec_ptype2
 #' @return
-#' The common type of `x` and `y`, which is an empty blob,
-#' or an error if there is none.
+#' The common type of `x` and `y`, which is an empty blob.
+#' Raises an error if there is no common type.
 #'
 #' @method vec_ptype2 blob
 #' @export

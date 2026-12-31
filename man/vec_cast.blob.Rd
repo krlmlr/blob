@@ -16,7 +16,8 @@
 dots are only for future extensions and should be empty.}
 }
 \value{
-\code{x} cast to a blob, or an error if the cast is not supported.
+\code{x} cast to a blob.
+Raises an error if the cast is not supported.
 }
 \description{
 Double dispatch methods to support \code{\link[vctrs:vec_cast]{vctrs::vec_cast()}}.

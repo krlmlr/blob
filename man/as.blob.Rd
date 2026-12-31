@@ -12,7 +12,8 @@ as.blob(x, ...)
 \item{...}{Passed on to methods.}
 }
 \value{
-A blob.
+A blob, or \code{NULL} if \code{x} is \code{NULL}.
+Raises an error if \code{x} cannot be converted.
 }
 \description{
 The \code{as.blob()} generic has been deprecated in favor of the \code{\link[=as_blob]{as_blob()}} function (for users)
