@@ -8,7 +8,6 @@
 ^README-.*\.png$
 ^\.travis\.yml$
 ^codecov\.yml$
-^cran-comments\.md$
 ^API$
 ^revdep$
 ^tic\.R$
