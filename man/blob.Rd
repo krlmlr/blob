@@ -23,6 +23,12 @@ is_blob(x)
 
 \item{x}{A list of raw vectors, or other object to coerce}
 }
+\value{
+\code{blob()}, \code{new_blob()} and \code{as_blob()} return a blob.
+\code{validate_blob()} returns \code{NULL} invisibly,
+or raises an error if \code{x} is not a list of raw vectors.
+\code{is_blob()} returns \code{TRUE} or \code{FALSE}.
+}
 \description{
 \code{new_blob()} is a low-level constructor that takes a list of raw vectors.
 \code{blob()} constructs a blob from individual raw vectors.

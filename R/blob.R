@@ -49,6 +49,11 @@ setOldClass(c("blob", "vctrs_list_of", "vctrs_vctr"))
 #'
 #' @param ... Individual raw vectors
 #' @param x A list of raw vectors, or other object to coerce
+#' @return
+#' `blob()`, `new_blob()` and `as_blob()` return a blob.
+#' `validate_blob()` returns `NULL` invisibly,
+#' or raises an error if `x` is not a list of raw vectors.
+#' `is_blob()` returns `TRUE` or `FALSE`.
 #' @export
 #' @examples
 #' x1 <- charToRaw("Good morning")
@@ -120,6 +125,7 @@ is_blob <- function(x) {
 #'
 #' @param x An object.
 #' @param ... Passed on to methods.
+#' @return A blob.
 #'
 #' @export
 #' @keywords internal

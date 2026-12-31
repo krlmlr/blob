@@ -3,6 +3,9 @@
 #' Double dispatch methods to support [vctrs::vec_ptype2()].
 #'
 #' @inheritParams vctrs::vec_ptype2
+#' @return
+#' The common type of `x` and `y`, which is an empty blob,
+#' or an error if there is none.
 #'
 #' @method vec_ptype2 blob
 #' @export
