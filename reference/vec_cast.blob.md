@@ -25,3 +25,7 @@ vec_cast(x, to, ...)
   For `vec_cast_common()`, vectors to cast. For `vec_cast()`,
   `vec_cast_default()`, and `vec_restore()`, these dots are only for
   future extensions and should be empty.
+
+## Value
+
+`x` cast to a blob. Raises an error if the cast is not supported.

@@ -30,6 +30,13 @@ is_blob(x)
 
   A list of raw vectors, or other object to coerce
 
+## Value
+
+`blob()` and `new_blob()` return a blob. `as_blob()` returns a blob, or
+`NULL` if `x` is `NULL`, and raises an error if `x` cannot be converted.
+`validate_blob()` returns `NULL` invisibly, or raises an error if `x` is
+not a list of raw vectors. `is_blob()` returns `TRUE` or `FALSE`.
+
 ## Missing values
 
 A missing element of a blob is represented by `NULL`, and

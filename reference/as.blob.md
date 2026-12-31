@@ -24,3 +24,8 @@ as.blob(x, ...)
 - ...:
 
   Passed on to methods.
+
+## Value
+
+A blob, or `NULL` if `x` is `NULL`. Raises an error if `x` cannot be
+converted.

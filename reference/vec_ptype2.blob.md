@@ -25,3 +25,8 @@ vec_ptype2(x, y, ..., x_arg = "", y_arg = "")
   Argument names for `x` and `y`. These are used in error messages to
   inform the user about the locations of incompatible types (see
   [`stop_incompatible_type()`](https://vctrs.r-lib.org/reference/vctrs-conditions.html)).
+
+## Value
+
+The common type of `x` and `y`, which is an empty blob. Raises an error
+if there is no common type.

@@ -72,6 +72,15 @@ as_blob() and is_blob() are simple forwarders to vctrs::vec_cast() and inherits(
 
 </dl></div>
     <div class="section level2">
+    <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
+    <p><code>blob()</code> and <code>new_blob()</code> return a blob.
+<code>as_blob()</code> returns a blob, or <code>NULL</code> if <code>x</code> is <code>NULL</code>,
+and raises an error if <code>x</code> cannot be converted.
+<code>validate_blob()</code> returns <code>NULL</code> invisibly,
+or raises an error if <code>x</code> is not a list of raw vectors.
+<code>is_blob()</code> returns <code>TRUE</code> or <code>FALSE</code>.</p>
+    </div>
+    <div class="section level2">
     <h2 id="missing-values">Missing values<a class="anchor" aria-label="anchor" href="#missing-values"></a></h2>
 
 
