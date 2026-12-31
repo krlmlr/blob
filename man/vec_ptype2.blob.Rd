@@ -15,6 +15,10 @@
 in error messages to inform the user about the locations of
 incompatible types (see \code{\link[vctrs:stop_incompatible_type]{stop_incompatible_type()}}).}
 }
+\value{
+The common type of \code{x} and \code{y}, which is an empty blob.
+Raises an error if there is no common type.
+}
 \description{
 Double dispatch methods to support \code{\link[vctrs:vec_ptype2]{vctrs::vec_ptype2()}}.
 }
