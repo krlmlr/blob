@@ -15,6 +15,10 @@
 \code{vec_cast()}, \code{vec_cast_default()}, and \code{vec_restore()}, these
 dots are only for future extensions and should be empty.}
 }
+\value{
+\code{x} cast to a blob.
+Raises an error if the cast is not supported.
+}
 \description{
 Double dispatch methods to support \code{\link[vctrs:vec_cast]{vctrs::vec_cast()}}.
 }
